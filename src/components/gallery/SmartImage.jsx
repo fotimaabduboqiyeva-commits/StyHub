@@ -10,13 +10,15 @@ const loadedSources = new Set()
  * Image with a skeleton, fade-in and graceful fallback.
  * The parent decides the size (usually through an aspect ratio), so nothing shifts.
  */
-export default function SmartImage({ src, srcSet, sizes, alt, className, imgClassName, eager = false, lowSrc }) {
+export default function SmartImage({ src, srcSet, sizes, alt, className, imgClassName, eager = false, lowSrc, fallbackSrc }) {
   const [status, setStatus] = useState(() => (loadedSources.has(src) ? 'loaded' : 'loading'))
   const [currentSrc, setCurrentSrc] = useState(src)
+  const [retried, setRetried] = useState(false) // the smaller fallback picture was tried after a failure
   const { t } = useI18n()
 
   if (currentSrc !== src) {
     setCurrentSrc(src)
+    setRetried(false)
     setStatus(loadedSources.has(src) ? 'loaded' : 'loading')
   }
 
@@ -57,17 +59,21 @@ export default function SmartImage({ src, srcSet, sizes, alt, className, imgClas
         </span>
       ) : (
         <img
-          key={src}
+          key={retried ? `${src}#retry` : src}
           ref={ref}
-          src={src}
-          srcSet={srcSet}
+          src={retried ? fallbackSrc : src}
+          srcSet={retried ? undefined : srcSet}
           sizes={sizes}
           alt={alt}
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           draggable="false"
           onLoad={done}
-          onError={() => setStatus('error')}
+          onError={() => {
+            // One automatic second chance with a smaller picture before giving up.
+            if (!retried && fallbackSrc && fallbackSrc !== src) setRetried(true)
+            else setStatus('error')
+          }}
           className={cx(
             'absolute inset-0 h-full w-full object-cover transition duration-700 ease-out',
             status === 'loaded' ? 'opacity-100' : 'opacity-0',

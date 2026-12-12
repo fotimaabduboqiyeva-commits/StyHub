@@ -55,7 +55,7 @@ export function contentSecurityPolicy(scriptHashes = [], google = false) {
     `style-src 'self' 'unsafe-inline'${google ? ' https://accounts.google.com/gsi/style' : ''}`,
     "img-src 'self' data: blob: https://images.unsplash.com https://api.openverse.org",
     "font-src 'self' data:",
-    `connect-src 'self'${google ? ' https://accounts.google.com/gsi/' : ''}`,
+    `connect-src 'self' https://images.unsplash.com${google ? ' https://accounts.google.com/gsi/' : ''}`,
     ...(google ? ['frame-src https://accounts.google.com/gsi/'] : []),
     "object-src 'none'",
     "base-uri 'self'",
