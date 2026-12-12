@@ -1,0 +1,26 @@
+# Render Blueprint: GitHub'ga yuklangach "New > Blueprint" orqali shu fayldan sayt yaratiladi.
+services:
+  - type: web
+    name: stylehub
+    runtime: node
+    plan: free # DIQQAT: bepul rejada disk vaqtinchalik, baza har qayta ishga tushganda tozalanadi.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION # node:sqlite uchun Node 22.5+ kerak, 24 tavsiya etiladi
+        value: "24"
+      - key: TRUST_PROXY # Render proxy ortida ishlaydi: haqiqiy IP va https uchun
+        value: "1"
+      - key: COOKIE_SECURE # https orqali cookie faqat xavfsiz kanalda yuboriladi
+        value: "1"
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD # qiymatni Render panelida o'zingiz kiriting (faylga yozilmaydi)
+        sync: false
+      - key: GOOGLE_CLIENT_ID # ixtiyoriy
+        sync: false
+    # Ma'lumotlar saqlanib qolishi uchun pullik rejaga o'tib, quyidagi qatorlarni yoqing:
+    #   plan: starter
+    #   disk: { name: data, mountPath: /var/data, sizeGB: 1 }
+    # va DB_PATH=/var/data/stylehub.db muhit o'zgaruvchisini qo'shing.
