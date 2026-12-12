@@ -10,7 +10,7 @@ const loadedSources = new Set()
  * Image with a skeleton, fade-in and graceful fallback.
  * The parent decides the size (usually through an aspect ratio), so nothing shifts.
  */
-export default function SmartImage({ src, srcSet, sizes, alt, className, imgClassName, eager = false }) {
+export default function SmartImage({ src, srcSet, sizes, alt, className, imgClassName, eager = false, lowSrc }) {
   const [status, setStatus] = useState(() => (loadedSources.has(src) ? 'loaded' : 'loading'))
   const [currentSrc, setCurrentSrc] = useState(src)
   const { t } = useI18n()
@@ -36,6 +36,16 @@ export default function SmartImage({ src, srcSet, sizes, alt, className, imgClas
   return (
     <span className={cx('relative block h-full w-full overflow-hidden bg-beige/60', className)}>
       {status === 'loading' && <span className="skeleton absolute inset-0" aria-hidden="true" />}
+      {/* A small blurred copy fills the frame while the full-size picture is still on its way. */}
+      {status === 'loading' && lowSrc && lowSrc !== src && (
+        <img
+          src={lowSrc}
+          alt=""
+          aria-hidden="true"
+          draggable="false"
+          className="absolute inset-0 h-full w-full scale-105 object-cover blur-md"
+        />
+      )}
       {status === 'error' ? (
         <span
           role="img"

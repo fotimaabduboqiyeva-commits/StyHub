@@ -2,7 +2,7 @@
 const HOST = 'https://images.unsplash.com/photo-'
 
 export const CARD_WIDTHS = [240, 360, 480, 640, 800]
-export const LARGE_WIDTHS = [640, 960, 1280, 1600]
+export const LARGE_WIDTHS = [640, 960, 1280]
 export const AVAILABLE_THUMB_WIDTH = 160
 
 // Internet pictures come as a complete address and exist in one size only.
@@ -18,8 +18,8 @@ export const cardSrcSet = (photo, ratio) =>
   isFullUrl(photo) ? undefined : CARD_WIDTHS.map((w) => `${cropUrl(photo, w, ratio)} ${w}w`).join(', ')
 
 // Uncropped: fit=crop without a height simply scales to the requested width.
-export const largeUrl = (photo, width = 1280) =>
-  isFullUrl(photo) ? photo : `${HOST}${photo}?w=${width}&fit=crop&auto=format&q=80`
+export const largeUrl = (photo, width = 960) =>
+  isFullUrl(photo) ? photo : `${HOST}${photo}?w=${width}&fit=crop&auto=format&q=75`
 
 export const largeSrcSet = (photo) =>
   isFullUrl(photo) ? undefined : LARGE_WIDTHS.map((w) => `${largeUrl(photo, w)} ${w}w`).join(', ')

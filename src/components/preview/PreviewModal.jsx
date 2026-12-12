@@ -297,6 +297,7 @@ export default function PreviewModal() {
                             key={image.id}
                             eager
                             src={largeUrl(image.photo)}
+                            lowSrc={largeUrl(image.photo, 320)}
                             srcSet={largeSrcSet(image.photo)}
                             sizes="(min-width: 1024px) 42rem, 100vw"
                             alt={image.title}
